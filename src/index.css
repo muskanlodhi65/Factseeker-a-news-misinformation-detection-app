@@ -1,0 +1,154 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=IBM+Plex+Serif:wght@500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Definition of the design system. All colors, gradients, fonts, etc should be defined here.
+All colors MUST be HSL.
+*/
+
+@layer base {
+  :root {
+    --background: 214 26% 96%;
+    --foreground: 218 14% 18%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 218 14% 18%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 218 14% 18%;
+
+    --primary: 206 90% 47%;
+    --primary-foreground: 0 0% 100%;
+    --primary-glow: 206 100% 68%;
+
+    --secondary: 179 84% 43%;
+    --secondary-foreground: 0 0% 100%;
+
+    --muted: 208 16% 94%;
+    --muted-foreground: 217 18% 52%;
+
+    --accent: 250 86% 62%;
+    --accent-foreground: 0 0% 100%;
+
+    --success: 146 58% 43%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 39 94% 54%;
+    --warning-foreground: 0 0% 100%;
+
+    --destructive: 354 80% 58%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 214 16% 91%;
+    --input: 214 16% 95%;
+    --ring: 206 100% 68%;
+
+    --radius: 1rem;
+
+    --gradient-primary: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(var(--secondary)) 100%);
+    --gradient-hero: linear-gradient(180deg, hsl(var(--background)) 0%, hsl(215 55% 90%) 100%);
+    --gradient-card: linear-gradient(135deg, hsla(0, 0%, 100%, 0.96), hsl(var(--background) / 0.96));
+
+    --shadow-lg: 0 18px 50px -25px hsl(218 14% 18% / 0.18);
+    --shadow-glow: 0 0 40px hsl(var(--primary-glow) / 0.18);
+  }
+
+  .dark {
+    --background: 217 33% 10%;
+    --foreground: 220 26% 97%;
+
+    --card: 217 33% 14%;
+    --card-foreground: 220 26% 97%;
+
+    --popover: 217 33% 14%;
+    --popover-foreground: 220 26% 97%;
+
+    --primary: 215 88% 67%;
+    --primary-foreground: 217 33% 10%;
+    --primary-glow: 215 88% 75%;
+
+    --secondary: 187 100% 48%;
+    --secondary-foreground: 217 33% 10%;
+
+    --muted: 217 33% 17%;
+    --muted-foreground: 220 17% 65%;
+
+    --accent: 338 95% 65%;
+    --accent-foreground: 217 33% 10%;
+
+    --success: 142 60% 48%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 39 92% 58%;
+    --warning-foreground: 217 33% 10%;
+
+    --destructive: 355 80% 63%;
+    --destructive-foreground: 0 0% 100%;
+
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 215 88% 67%;
+
+    --gradient-primary: linear-gradient(135deg, hsl(215 88% 67%), hsl(187 100% 48%));
+    --gradient-hero: linear-gradient(180deg, hsl(217 33% 10%) 0%, hsl(217 33% 15%) 100%);
+    --gradient-card: linear-gradient(135deg, hsl(217 33% 14% / 0.95), hsl(217 33% 20% / 0.95));
+
+    --shadow-lg: 0 18px 50px -25px hsl(0 0% 0% / 0.45);
+    --shadow-glow: 0 0 40px hsl(215 88% 75% / 0.24);
+  }
+
+  * {
+    box-sizing: border-box;
+  }
+
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-family: "Inter", ui-sans-serif, system-ui, sans-serif;
+    min-height: 100vh;
+  }
+
+  .font-orbitron {
+    font-family: "IBM Plex Serif", Georgia, serif;
+  }
+
+  button,
+  input,
+  textarea,
+  select {
+    font: inherit;
+  }
+
+  ::selection {
+    background: hsla(var(--primary), 0.28);
+    color: hsl(var(--foreground));
+  }
+}
+
+@layer utilities {
+  .glow-cyan {
+    box-shadow: 0 0 20px hsl(var(--primary-glow) / 0.25);
+  }
+
+  .glow-cyan-strong {
+    box-shadow: 0 0 30px hsl(var(--primary-glow) / 0.4), 0 0 60px hsl(var(--primary-glow) / 0.2);
+  }
+
+  .animate-pulse-glow {
+    animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
+  }
+
+  @keyframes pulse-glow {
+    0%, 100% {
+      box-shadow: 0 0 20px hsl(var(--primary-glow) / 0.25);
+    }
+    50% {
+      box-shadow: 0 0 30px hsl(var(--primary-glow) / 0.45);
+    }
+  }
+}
