@@ -143,6 +143,21 @@ All colors MUST be HSL.
     animation: pulse-glow 2s cubic-bezier(0.4, 0, 0.6, 1) infinite;
   }
 
+  .animate-slide-in {
+    animation: slide-in 0.2s ease-out both;
+  }
+
+  @keyframes slide-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+
   @keyframes pulse-glow {
     0%, 100% {
       box-shadow: 0 0 20px hsl(var(--primary-glow) / 0.25);
@@ -150,5 +165,16 @@ All colors MUST be HSL.
     50% {
       box-shadow: 0 0 30px hsl(var(--primary-glow) / 0.45);
     }
+  }
+
+  /* Subtle tinted backgrounds not in default Tailwind opacity scale */
+  .bg-destructive\/8 {
+    background-color: hsl(var(--destructive) / 0.08);
+  }
+  .bg-success\/8 {
+    background-color: hsl(var(--success) / 0.08);
+  }
+  .bg-warning\/8 {
+    background-color: hsl(var(--warning) / 0.08);
   }
 }

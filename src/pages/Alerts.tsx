@@ -4,7 +4,7 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { AlertTriangle, Bell, CheckCircle, Clock, Filter } from "lucide-react";
-import { useState } from "react";
+import { useState, useEffect } from "react";
 
 interface Alert {
   id: string;
@@ -15,6 +15,8 @@ interface Alert {
   timestamp: string;
   status: "new" | "acknowledged" | "resolved";
   confidence: number;
+  verdict?: string;
+  explanation?: string;
 }
 
 const mockAlerts: Alert[] = [
@@ -62,6 +64,57 @@ const mockAlerts: Alert[] = [
 
 const Alerts = () => {
   const [filter, setFilter] = useState<"all" | "high" | "medium" | "low">("all");
+  const [alerts, setAlerts] = useState<Alert[]>([]);
+  const [isApiConnected, setIsApiConnected] = useState(false);
+
+  // Fetch alerts from FastAPI backend on mount
+  useEffect(() => {
+    const fetchAlerts = async () => {
+      try {
+        const response = await fetch("http://localhost:8000/api/alerts");
+        if (response.ok) {
+          const data = await response.json();
+          setAlerts(data);
+          setIsApiConnected(true);
+        } else {
+          throw new Error("API responded with an error");
+        }
+      } catch (error) {
+        console.warn("FastAPI backend is offline. Falling back to local mock alerts.", error);
+        setAlerts(mockAlerts);
+        setIsApiConnected(false);
+      }
+    };
+
+    fetchAlerts();
+    // Poll for new alerts every 4 seconds
+    const interval = setInterval(fetchAlerts, 4000);
+    return () => clearInterval(interval);
+  }, []);
+
+  const handleUpdateStatus = async (id: string, newStatus: "acknowledged" | "resolved") => {
+    if (isApiConnected) {
+      try {
+        const response = await fetch(`http://localhost:8000/api/alerts/${id}/status`, {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({ status: newStatus }),
+        });
+        if (response.ok) {
+          const updatedAlert = await response.json();
+          setAlerts(prev => prev.map(a => a.id === id ? updatedAlert : a));
+          return;
+        }
+      } catch (error) {
+        console.error("Failed to update status on server:", error);
+      }
+    }
+    
+    // Local fallback/standalone update
+    setAlerts(prev => prev.map(a => a.id === id ? { ...a, status: newStatus } : a));
+  };
 
   const severityConfig = {
     high: {
@@ -88,8 +141,8 @@ const Alerts = () => {
   };
 
   const filteredAlerts = filter === "all" 
-    ? mockAlerts 
-    : mockAlerts.filter(alert => alert.severity === filter);
+    ? alerts 
+    : alerts.filter(alert => alert.severity === filter);
 
   return (
     <div className="min-h-screen bg-background flex">
@@ -101,10 +154,15 @@ const Alerts = () => {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-4xl font-orbitron font-bold text-foreground mb-2">
-                Alerts
+                Alerts Dashboard
               </h1>
               <p className="text-muted-foreground font-sans">
                 Real-time alerts and notifications for high-priority content
+                {isApiConnected ? (
+                  <span className="text-success ml-2 font-bold">• Connected to Live AI Backend</span>
+                ) : (
+                  <span className="text-muted-foreground ml-2">• Standalone Mode (Demo)</span>
+                )}
               </p>
             </div>
             <div className="flex items-center gap-4">
@@ -131,7 +189,7 @@ const Alerts = () => {
                 <div>
                   <p className="text-sm font-sans text-muted-foreground">High Priority</p>
                   <p className="text-3xl font-orbitron font-bold text-destructive mt-2">
-                    {mockAlerts.filter(a => a.severity === "high").length}
+                    {alerts.filter(a => a.severity === "high").length}
                   </p>
                 </div>
                 <AlertTriangle className="h-8 w-8 text-destructive" />
@@ -143,7 +201,7 @@ const Alerts = () => {
                 <div>
                   <p className="text-sm font-sans text-muted-foreground">Medium Priority</p>
                   <p className="text-3xl font-orbitron font-bold text-warning mt-2">
-                    {mockAlerts.filter(a => a.severity === "medium").length}
+                    {alerts.filter(a => a.severity === "medium").length}
                   </p>
                 </div>
                 <Clock className="h-8 w-8 text-warning" />
@@ -155,7 +213,7 @@ const Alerts = () => {
                 <div>
                   <p className="text-sm font-sans text-muted-foreground">New Alerts</p>
                   <p className="text-3xl font-orbitron font-bold text-primary mt-2">
-                    {mockAlerts.filter(a => a.status === "new").length}
+                    {alerts.filter(a => a.status === "new").length}
                   </p>
                 </div>
                 <Bell className="h-8 w-8 text-primary" />
@@ -167,7 +225,7 @@ const Alerts = () => {
                 <div>
                   <p className="text-sm font-sans text-muted-foreground">Resolved</p>
                   <p className="text-3xl font-orbitron font-bold text-success mt-2">
-                    {mockAlerts.filter(a => a.status === "resolved").length}
+                    {alerts.filter(a => a.status === "resolved").length}
                   </p>
                 </div>
                 <CheckCircle className="h-8 w-8 text-success" />
@@ -184,8 +242,8 @@ const Alerts = () => {
             <ScrollArea className="h-[600px] pr-4">
               <div className="space-y-4">
                 {filteredAlerts.map((alert) => {
-                  const severityStyle = severityConfig[alert.severity];
-                  const statusInfo = statusConfig[alert.status];
+                  const severityStyle = severityConfig[alert.severity] || severityConfig.low;
+                  const statusInfo = statusConfig[alert.status] || statusConfig.new;
                   const StatusIcon = statusInfo.icon;
 
                   return (
@@ -202,9 +260,14 @@ const Alerts = () => {
                                 {alert.title}
                               </h3>
                             </div>
-                            <p className="text-sm font-sans text-muted-foreground mb-3">
+                            <p className="text-sm font-sans text-muted-foreground mb-2 font-semibold">
                               {alert.description}
                             </p>
+                            {alert.explanation && (
+                              <div className="text-sm font-sans text-foreground bg-background/50 p-3 rounded-lg border border-border/40 mt-2">
+                                <span className="font-bold text-primary">AI Factcheck Verdict [{alert.verdict || "VERDICT"}]:</span> {alert.explanation}
+                              </div>
+                            )}
                           </div>
                           
                           <Badge
@@ -238,12 +301,12 @@ const Alerts = () => {
 
                         <div className="flex gap-2">
                           {alert.status === "new" && (
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" variant="outline" onClick={() => handleUpdateStatus(alert.id, "acknowledged")}>
                               Acknowledge
                             </Button>
                           )}
                           {alert.status === "acknowledged" && (
-                            <Button size="sm" variant="outline">
+                            <Button size="sm" variant="outline" onClick={() => handleUpdateStatus(alert.id, "resolved")}>
                               Mark Resolved
                             </Button>
                           )}
@@ -255,6 +318,11 @@ const Alerts = () => {
                     </Card>
                   );
                 })}
+                {filteredAlerts.length === 0 && (
+                  <div className="text-center p-12 text-muted-foreground">
+                    No alerts found for this filter.
+                  </div>
+                )}
               </div>
             </ScrollArea>
           </Card>

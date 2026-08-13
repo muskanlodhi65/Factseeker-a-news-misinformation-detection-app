@@ -1,0 +1,38 @@
+[
+    {
+        "id": "1780236288862",
+        "title": "Flagged: Secret government conspiracy staged...",
+        "description": "Secret government conspiracy staged a fake moon landing to hide aliens!",
+        "severity": "medium",
+        "platform": "Automated API Test",
+        "timestamp": "Just now",
+        "status": "new",
+        "confidence": 75,
+        "verdict": "UNCERTAIN",
+        "explanation": "Insufficient evidence to verify this claim definitively."
+    },
+    {
+        "id": "1",
+        "title": "High-Risk Medical Misinformation",
+        "description": "Viral post claiming that drinking tea cures cancer 100% guaranteed in just three hours.",
+        "severity": "high",
+        "platform": "WhatsApp",
+        "timestamp": "10 min ago",
+        "status": "new",
+        "confidence": 80,
+        "verdict": "FALSE",
+        "explanation": "No medical evidence supports that tea cures cancer. Standard treatments undergo rigorous clinical trials."
+    },
+    {
+        "id": "2",
+        "title": "Flat Earth Theory Flagged",
+        "description": "Conspiracy claims asserting the moon landing was staged and the Earth is flat.",
+        "severity": "medium",
+        "platform": "Twitter/X",
+        "timestamp": "1 hour ago",
+        "status": "acknowledged",
+        "confidence": 75,
+        "verdict": "FALSE",
+        "explanation": "Scientific evidence and satellite imagery confirm the Earth is round and Neil Armstrong walked on the Moon."
+    }
+]
