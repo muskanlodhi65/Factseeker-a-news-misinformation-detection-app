@@ -29,7 +29,7 @@
 
 ### Indore Institute of Science and Technology (IIST), Indore
 
-| Team Lead & AI Architecture | Backend & Agent Orchestration | Data & RAG Analytics | Frontend & Design Systems |
+|  AI Architecture | Backend & Agent Orchestration | Data & RAG Analytics | Frontend & Design Systems |
 | :---: | :---: | :---: | :---: |
 | **Muskan Lodhi** | **AI Agent Swarm Dev** | **RAG & NLP Lead** | **UI/UX Design Systems** |
 
@@ -366,9 +366,9 @@ npm run dev
 
 ---
 
-![Team Header](https://img.shields.io/badge/Team%20FactSeeker-1a3a5c?style=for-the-badge)
+![Team Header](https://img.shields.io/badge/FactSeeker-1a3a5c?style=for-the-badge)
 
-Developed with ❤️ by **Team FactSeeker** at Indore Institute of Science and Technology (IIST), Indore.
+Developed with ❤️ by ** FactSeeker** at Indore Institute of Science and Technology (IIST), Indore.
 
 <div align="center">
 
