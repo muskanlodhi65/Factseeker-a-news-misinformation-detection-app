@@ -13,6 +13,8 @@ import Reports from "./pages/Reports";
 import Settings from "./pages/Settings";
 import NotFound from "./pages/NotFound";
 
+import BackgroundVideo from "./components/BackgroundVideo";
+
 const queryClient = new QueryClient();
 
 const App = () => (
@@ -20,9 +22,10 @@ const App = () => (
     <TooltipProvider>
       <Toaster />
       <Sonner />
+      <BackgroundVideo />
       <BrowserRouter>
         <Header />
-        <main className="min-h-screen bg-background">
+        <main className="min-h-screen bg-transparent relative z-10">
           <Routes>
             <Route path="/" element={<Index />} />
             <Route path="/dashboard" element={<Dashboard />} />

@@ -38,7 +38,7 @@ class MisinformationDetector:
 
         # 2. Pre-verify local fallback capability
         try:
-            import transformers
+            import transformers  # type: ignore
             print("Transformers library is available for local fallback.")
         except ImportError:
             print("Warning: transformers library not found.")
@@ -49,7 +49,7 @@ class MisinformationDetector:
             return
         
         try:
-            from transformers import pipeline
+            from transformers import pipeline  # type: ignore
             print(f"Loading local fallback model '{self.local_model}' (~17MB)...")
             # Using text-classification pipeline
             self.local_pipeline = pipeline("text-classification", model=self.local_model)
@@ -125,21 +125,37 @@ class MisinformationDetector:
                 # mrm8488/bert-tiny-finetuned-fake-news-detection: LABEL_0 = FAKE, LABEL_1 = REAL
                 label_name = result['label']
                 conf = result['score']
-                
+
                 if label_name == 'LABEL_0' or "FAKE" in label_name.upper():
-                    fake_score = conf
+                    bert_fake_score = conf
                 else:
-                    fake_score = 1.0 - conf
-                    
-                score = fake_score
-                flagged = score > 0.7
+                    bert_fake_score = 1.0 - conf
+
+                # Compute heuristic score to supplement the small BERT model,
+                # which often under-scores obvious conspiracy/health misinformation.
+                suspicious_keywords = ["fake", "scam", "conspiracy", "secret", "staged", "hoax", "shocking"]
+                health_claims      = ["cure", "cures", "treatment", "heal", "remedy", "prevent", "miracle"]
+                extreme_claims     = ["all diseases", "100%", "guaranteed", "never fails", "absolutely"]
+                text_lower = text_stripped.lower()
+                heuristic_score = 0.1
+                heuristic_score += min(0.20 * sum(1 for k in suspicious_keywords if k in text_lower), 0.50)
+                heuristic_score += min(0.20 * sum(1 for h in health_claims      if h in text_lower), 0.40)
+                heuristic_score += min(0.20 * sum(1 for e in extreme_claims     if e in text_lower), 0.35)
+                if "!!!" in text_lower or "???" in text_lower:
+                    heuristic_score += 0.10
+                heuristic_score = min(heuristic_score, 0.95)
+
+                # Blend: BERT carries 60%, heuristics 40%
+                score = 0.60 * bert_fake_score + 0.40 * heuristic_score
+                flagged = score > 0.62
                 label = "Potential Misinformation" if flagged else "Likely True"
-                
+                print(f"  BERT fake_score={bert_fake_score:.2f}, heuristic={heuristic_score:.2f}, blended={score:.2f}, flagged={flagged}")
+
                 return {
                     "label": label,
                     "confidence": float(score),
                     "flagged": flagged,
-                    "method": "local_transformers"
+                    "method": "local_transformers+heuristics"
                 }
             except Exception as e:
                 print(f"Local classification pipeline execution failed: {e}. Falling back to heuristics...")

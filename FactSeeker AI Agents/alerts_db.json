@@ -6,7 +6,7 @@
         "severity": "medium",
         "platform": "Automated API Test",
         "timestamp": "Just now",
-        "status": "new",
+        "status": "acknowledged",
         "confidence": 75,
         "verdict": "UNCERTAIN",
         "explanation": "Insufficient evidence to verify this claim definitively."
@@ -18,7 +18,7 @@
         "severity": "high",
         "platform": "WhatsApp",
         "timestamp": "10 min ago",
-        "status": "new",
+        "status": "resolved",
         "confidence": 80,
         "verdict": "FALSE",
         "explanation": "No medical evidence supports that tea cures cancer. Standard treatments undergo rigorous clinical trials."
@@ -30,7 +30,7 @@
         "severity": "medium",
         "platform": "Twitter/X",
         "timestamp": "1 hour ago",
-        "status": "acknowledged",
+        "status": "resolved",
         "confidence": 75,
         "verdict": "FALSE",
         "explanation": "Scientific evidence and satellite imagery confirm the Earth is round and Neil Armstrong walked on the Moon."
