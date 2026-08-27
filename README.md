@@ -23,7 +23,7 @@
 
 ---
 
-![Team Header](https://img.shields.io/badge/Team%20FactSeeker%20--%20AI%20Misinformation%20Detection-1a3a5c?style=for-the-badge&logo=github)
+![Team Header](https://img.shields.io/badge/FactSeeker%20--%20AI%20Misinformation%20Detection-1a3a5c?style=for-the-badge&logo=github)
 
 <div align="center">
 
@@ -366,7 +366,7 @@ npm run dev
 
 ---
 
-![Team Header](https://img.shields.io/badge/Team%20FactSeeker-1a3a5c?style=for-the-badge)
+![Team Header](https://img.shields.io/badge/FactSeeker-1a3a5c?style=for-the-badge)
 
 Developed with ❤️ by **FactSeeker** .
 
